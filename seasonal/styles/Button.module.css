@@ -28,6 +28,11 @@
   cursor: pointer;
 }
 
+.link {
+  text-decoration: none;
+  color: inherit;
+}
+
 .recipeButton {
   min-height: 80px;
   text-align: center;
@@ -61,11 +66,9 @@
 @media screen and (max-width: 600px) {
   .button {
     width: 16rem;
-    /* max-width: 10rem; */
   }
   .buttonimage {
     width: 16rem;
-    /* min-width: 10rem; */
   }
 }
 

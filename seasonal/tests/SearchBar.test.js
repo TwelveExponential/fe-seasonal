@@ -1,7 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import { SearchBar } from "../components/SearchBar.js";
+
+jest.mock("next/router", () => ({
+  useRouter: () => ({ push: jest.fn() }),
+}));
 
 describe("SearchBar unit tests", () => {
   test("When rendered, should show the search form", () => {

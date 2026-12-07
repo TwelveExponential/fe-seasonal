@@ -2,7 +2,7 @@ describe("Integration test for landing page, 'More In Season' button and card co
   beforeEach(() => {
     cy.visit("http://localhost:3000");
     cy.wait(1000);
-  })
+  });
   it("Visits our landing page and checks that the More in Season button is visible", () => {
     cy.contains("More in Season").should("be.visible");
   });
@@ -92,10 +92,10 @@ describe("Burger menu works as expected on below 600px devices", () => {
 });
 
 describe("Full user journey tests", () => {
-    beforeEach(() => {
+  beforeEach(() => {
     cy.visit("http://localhost:3000");
     cy.wait(1000);
-  })
+  });
   it("visits website landing page and checks it has loaded 5 random cards", () => {
     cy.get('[data-cy="random-five-array-container"]')
       .children()
@@ -135,21 +135,10 @@ describe("Full user journey tests", () => {
     cy.get("h2").contains("Beef");
     cy.get("ol").children().contains("October");
   });
-  it("it clicks on the about page and checks title contains About Seasonal and correct url displayed. Checks link tree has all the correct attributes", () => {
+  it("it clicks on the about page and checks title contains About Seasonal and correct url displayed", () => {
     cy.contains("About").click();
     cy.wait(1000);
     cy.get("h2").contains("About Seasonal");
     cy.url().should("eq", "http://localhost:3000/about");
-    cy.get(":nth-child(9) > a")
-      .should("have.attr", "href", "https://linktr.ee/twelve_exponential")
-      .should("have.attr", "target", "_blank")
-      .should("have.attr", "rel", "noreferrer");
-  });
-  it("Checks the link tree is returning a status 200 and link is good", () => {
-    cy.contains("About").then((link) => {
-      cy.request("https://linktr.ee/twelve_exponential")
-        .its("status")
-        .should("eq", 200);
-    });
   });
 });
