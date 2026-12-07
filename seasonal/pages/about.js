@@ -118,17 +118,6 @@ export default function About() {
                 </a>
               </li>
             </ul>
-            <p>
-              If you&apos;d like to learn more about the team, feel free to{" "}
-              <a
-                href="https://linktr.ee/twelve_exponential"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Link tree for developers"
-              >
-                visit this Linktree.
-              </a>
-            </p>
           </div>
         </main>
       </div>

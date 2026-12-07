@@ -19,8 +19,6 @@ A recording of our presentation at Bootcamp 12.0 Demo Day can be [viewed here on
 
 To see the back-end for this project, you can follow this link to [the back-end repository](https://github.com/SchoolOfCode/final-project_back-end-12).
 
-To find us on LinkedIn, Twitter, or other places on the web, you can check out [our team LinkTree](https://linktr.ee/twelve_exponential) too.
-
 Thanks for stopping by!
 
 ---
@@ -73,7 +71,6 @@ General links:
 
 - [Back-end repository for this app.](https://github.com/SchoolOfCode/final-project_back-end-12)
 - [YouTube recording of our presentation at Demo Day.](https://www.youtube.com/watch?v=Oit70HijLSY&feature=youtu.be)
-- [Our team LinkTree.](https://linktr.ee/twelve_exponential)
 
 Our team on GitHub:
 
