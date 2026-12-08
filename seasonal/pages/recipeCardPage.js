@@ -2,25 +2,46 @@ import Card from "../components/RecipeCard.js";
 import { NavBar } from "../components/NavBar.js";
 import { SearchBar } from "../components/SearchBar.js";
 import styles from "../styles/RecipeCard.module.css";
-import Head from "next/head";
+import PageHead from "../components/PageHead.js";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+
+const searchString = "https://www.themealdb.com/api/json/v1/1/lookup.php";
 
 export default function RecipeCardPage() {
+  const router = useRouter();
+  const [result, setResult] = useState(null);
+  const recipe = router.query.recipe;
+  const currentItem = result && result.recipe === recipe ? result.meals : [];
+
+  useEffect(() => {
+    if (!router.isReady) return;
+
+    let active = true;
+    const fetchData = async () => {
+      const data = await fetch(`${searchString}?i=${recipe}`);
+      const result = await data.json();
+      if (!Array.isArray(result.meals)) {
+        throw new Error("Recipe lookup did not return a list of meals");
+      }
+      if (active) setResult({ recipe, meals: result.meals });
+    };
+
+    fetchData().catch(console.error);
+    return () => {
+      active = false;
+    };
+  }, [router.isReady, recipe]);
+
   return (
     <div className={styles.pagecontainer}>
-      <Head>
-        <title>Seasonal</title>
-        <meta name="description" content="Individual recipe page" />
-        <link rel="icon" href="/favicon.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
-          rel="stylesheet"
-        />
-      </Head>
+      <PageHead
+        title={currentItem[0]?.strMeal}
+        description="Individual recipe page"
+      />
       <NavBar aria-label="Navigation" />
       <main>
-        <Card />
+        <Card currentItem={currentItem} />
       </main>
       <footer className={styles.footer} aria-label="Search bar">
         <SearchBar />

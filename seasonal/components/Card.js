@@ -1,11 +1,8 @@
 import styles from "../styles/Card.module.css";
-import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import { API_BASE_URL } from '../util/constants';
 
-export default function Card() {
+export default function Card({ currentItem }) {
   const router = useRouter();
-  const [currentItem, setCurrentItem] = useState({ payload: [] });
 
   function handleMonthClick(individualMonth) {
     router.push({ pathname: "/results", query: { month: individualMonth } });
@@ -33,27 +30,15 @@ export default function Card() {
     });
   }
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const data = await fetch(`${API_BASE_URL}?item=${router.query.food}`);
-      let result = await data.json();
-      setCurrentItem(result);
-    };
-    if (!router.isReady) return;
-    fetchData()
-      // make sure to catch any error
-      .catch(console.error);
-  }, [router.isReady, router.query]);
-  // if the current item exists then we map it into a card format
-  if (currentItem.payload.length > 0) {
+  if (currentItem) {
     return (
       <div
         className={styles.container}
         aria-label="Card containing details about the food item"
       >
-        <h2 className={styles.header}>{currentItem.payload[0].name}</h2>
+        <h2 className={styles.header}>{currentItem.name}</h2>
         <ol className={styles.months} data-cy="card-months-container">
-          {currentItem.payload[0].month.map((individualMonth, index) => {
+          {currentItem.month.map((individualMonth, index) => {
             return (
               <li
                 key={index}
@@ -69,40 +54,40 @@ export default function Card() {
         <ul className={styles.foodTags}>
           <li
             onClick={() => {
-              handleFamilyClick(currentItem.payload[0].family);
+              handleFamilyClick(currentItem.family);
             }}
           >
-            Family: {currentItem.payload[0].family}
+            Family: {currentItem.family}
           </li>
           <li
             onClick={() => {
-              handleFoodTypeClick(currentItem.payload[0].foodtype);
+              handleFoodTypeClick(currentItem.foodtype);
             }}
           >
-            Food Type: {currentItem.payload[0].foodtype}
+            Food Type: {currentItem.foodtype}
           </li>
           <li
             onClick={() => {
-              handleUsedAsClick(currentItem.payload[0].usedas);
+              handleUsedAsClick(currentItem.usedas);
             }}
           >
-            Used As: {currentItem.payload[0].usedas}
+            Used As: {currentItem.usedas}
           </li>
           <li
             onClick={() => {
-              handleAllergenClick(currentItem.payload[0].allergens);
+              handleAllergenClick(currentItem.allergens);
             }}
           >
-            Allergens: {currentItem.payload[0].allergens}
+            Allergens: {currentItem.allergens}
           </li>
         </ul>
         <img
-          src={currentItem.payload[0].imageurl}
-          alt={currentItem.payload[0].name}
+          src={currentItem.imageurl}
+          alt={currentItem.name}
           className={styles.mainImage}
         />
         <p className={styles.mainDescription}>
-          {currentItem.payload[0].description}
+          {currentItem.description}
         </p>
       </div>
     );
