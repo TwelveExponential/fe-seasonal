@@ -1,103 +1,66 @@
 import styles from "../styles/Card.module.css";
 import { useRouter } from "next/router";
 
+const errorMessage =
+  "We don't seem to have that item, if you're expecting something here please check your search term!";
+
 export default function Card({ currentItem }) {
   const router = useRouter();
 
-  function handleMonthClick(individualMonth) {
-    router.push({ pathname: "/results", query: { month: individualMonth } });
-  }
-
-  function handleAllergenClick(searchedAllergen) {
+  function navigateToFilter(filter, value) {
     router.push({
       pathname: "/results",
-      query: { allergen: searchedAllergen },
+      query: { [filter]: value },
     });
   }
 
-  function handleFamilyClick(searchedFamily) {
-    router.push({ pathname: "/results", query: { family: searchedFamily } });
+  if (!currentItem) {
+    return <p className={styles.errorContainer}>{errorMessage}</p>;
   }
 
-  function handleUsedAsClick(searchedUsedAs) {
-    router.push({ pathname: "/results", query: { usedAs: searchedUsedAs } });
-  }
+  const foodTags = [
+    { label: "Family", filter: "family", value: currentItem.family },
+    { label: "Food Type", filter: "foodType", value: currentItem.foodtype },
+    { label: "Used As", filter: "usedAs", value: currentItem.usedas },
+    { label: "Allergens", filter: "allergen", value: currentItem.allergens },
+  ];
 
-  function handleFoodTypeClick(searchedFoodType) {
-    router.push({
-      pathname: "/results",
-      query: { foodType: searchedFoodType },
-    });
-  }
-
-  if (currentItem) {
-    return (
-      <div
-        className={styles.container}
-        aria-label="Card containing details about the food item"
-      >
-        <h2 className={styles.header}>{currentItem.name}</h2>
-        <ol className={styles.months} data-cy="card-months-container">
-          {currentItem.month.map((individualMonth, index) => {
-            return (
-              <li
-                key={index}
-                onClick={() => {
-                  handleMonthClick(individualMonth);
-                }}
-              >
-                {individualMonth}
-              </li>
-            );
-          })}
-        </ol>
-        <ul className={styles.foodTags}>
-          <li
-            onClick={() => {
-              handleFamilyClick(currentItem.family);
-            }}
-          >
-            Family: {currentItem.family}
+  return (
+    <div
+      className={styles.container}
+      aria-label="Card containing details about the food item"
+    >
+      <h2 className={styles.header}>{currentItem.name}</h2>
+      <ol className={styles.months} data-cy="card-months-container">
+        {currentItem.month.map((month) => (
+          <li key={month}>
+            <button
+              type="button"
+              onClick={() => navigateToFilter("month", month)}
+            >
+              {month}
+            </button>
           </li>
-          <li
-            onClick={() => {
-              handleFoodTypeClick(currentItem.foodtype);
-            }}
-          >
-            Food Type: {currentItem.foodtype}
+        ))}
+      </ol>
+      <ul className={styles.foodTags}>
+        {foodTags.map(({ label, filter, value }) => (
+          <li key={filter}>
+            <button
+              type="button"
+              onClick={() => navigateToFilter(filter, value)}
+            >
+              {label}: {value}
+            </button>
           </li>
-          <li
-            onClick={() => {
-              handleUsedAsClick(currentItem.usedas);
-            }}
-          >
-            Used As: {currentItem.usedas}
-          </li>
-          <li
-            onClick={() => {
-              handleAllergenClick(currentItem.allergens);
-            }}
-          >
-            Allergens: {currentItem.allergens}
-          </li>
-        </ul>
-        <img
-          src={currentItem.imageurl}
-          alt={currentItem.name}
-          className={styles.mainImage}
-        />
-        <p className={styles.mainDescription}>
-          {currentItem.description}
-        </p>
-      </div>
-    );
-  } else {
-    // this is an error message if we don't have a match for the search query
-    return (
-      <p className={styles.errorContainer}>
-        We don&apos;t seem to have that item, if you&apos;re expecting something
-        here please check your search term!
-      </p>
-    );
-  }
+        ))}
+      </ul>
+      <img
+        src={currentItem.imageurl}
+        alt={currentItem.name}
+        className={styles.mainImage}
+      />
+      <p className={styles.mainDescription}>{currentItem.description}</p>
+    </div>
+  );
 }

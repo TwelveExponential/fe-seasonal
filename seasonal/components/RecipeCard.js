@@ -1,66 +1,55 @@
 import styles from "../styles/RecipeCard.module.css";
 
+// TheMealDB recipes expose paired ingredient and measure fields numbered 1–20.
+const INGREDIENT_FIELD_COUNT = 20;
+
 function getIngredients(recipe) {
-  let ingredientsArray = [];
-  for (const [key, value] of Object.entries(recipe)) {
-    if (key.includes("strIngredient")) {
-      if (Boolean(value) !== false) {
-        ingredientsArray.push(value);
-      }
+  const ingredients = [];
+
+  for (let i = 1; i <= INGREDIENT_FIELD_COUNT; i += 1) {
+    const ingredient = recipe[`strIngredient${i}`]?.trim();
+    const quantity = recipe[`strMeasure${i}`]?.trim();
+
+    if (ingredient) {
+      ingredients.push(quantity ? `${quantity} ${ingredient}` : ingredient);
     }
   }
 
-  return ingredientsArray;
-}
-function getQuantities(recipe) {
-  let quantityArray = [];
-  for (const [key, value] of Object.entries(recipe)) {
-    if (key.includes("strMeasure")) {
-      if (Boolean(value) !== false) {
-        quantityArray.push(value);
-      }
-    }
-  }
-  return quantityArray;
+  return ingredients;
 }
 
-export default function Card({ currentItem }) {
-  if (currentItem.length > 0) {
-    const ingredientsArray = getIngredients(currentItem[0]);
-    const quantityArray = getQuantities(currentItem[0]);
-    const combinedArray = ingredientsArray.map(
-      (ingredient, index) => `${quantityArray[index]} ${ingredient}`
-    );
-    return (
-      <div
-        className={styles.container}
-        aria-label="Card containing details about the food item"
-      >
-        <h2 className={styles.header}>{currentItem[0].strMeal}</h2>
-        <h3>
-          <i>{currentItem[0].strCategory}</i>
-        </h3>
-        <div className={styles.imgIngredients}>
-          <img
-            src={currentItem[0].strMealThumb}
-            alt={currentItem[0].strMeal}
-            className={styles.recipeImage}
-          />
-          <h4 className={styles.smallHeader}>Ingredients</h4>
-          <ul className={styles.ingredients}>
-            {combinedArray.map((ingredient, index) => {
-              return <li key={index}>{ingredient}</li>;
-            })}
-          </ul>
-        </div>
-        <h4 className={styles.smallHeader}>Method</h4>
-        <p className={styles.mainDescription}>
-          {currentItem[0].strInstructions}
-        </p>
-      </div>
-    );
-  }
-  else {
+export default function RecipeCard({ currentItem }) {
+  if (!currentItem?.length) {
     return <p>Loading</p>;
   }
+
+  const recipe = currentItem[0];
+  const ingredients = getIngredients(recipe);
+
+  return (
+    <div
+      className={styles.container}
+      aria-label="Card containing details about the food item"
+    >
+      <h2 className={styles.header}>{recipe.strMeal}</h2>
+      <h3>
+        <i>{recipe.strCategory}</i>
+      </h3>
+      <div className={styles.imgIngredients}>
+        <img
+          src={recipe.strMealThumb}
+          alt={recipe.strMeal}
+          className={styles.recipeImage}
+        />
+        <h4 className={styles.smallHeader}>Ingredients</h4>
+        <ul className={styles.ingredients}>
+          {ingredients.map((ingredient) => (
+            <li key={ingredient}>{ingredient}</li>
+          ))}
+        </ul>
+      </div>
+      <h4 className={styles.smallHeader}>Method</h4>
+      <p className={styles.mainDescription}>{recipe.strInstructions}</p>
+    </div>
+  );
 }

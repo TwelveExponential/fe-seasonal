@@ -39,13 +39,22 @@
 
 .months > li {
   background: var(--tag-one);
-  line-height: 200%;
-  padding: 0px 10px;
   border-radius: 4px;
   margin: 0.5rem;
+  line-height: 200%;
   font-size: 0.8rem;
   font-weight: bold;
+}
+
+.months > li > button,
+.foodTags > li > button {
+  background: transparent;
+  border: 0;
+  color: inherit;
   cursor: pointer;
+  font: inherit;
+  line-height: 200%;
+  padding: 0 10px;
 }
 
 .foodTags {
@@ -61,12 +70,9 @@
 
 .foodTags > li {
   background: var(--tag-two);
-  line-height: 200%;
-  padding: 0px 10px;
   border-radius: 4px;
   margin: 0.5rem;
   font-size: 0.8rem;
-  cursor: pointer;
 }
 
 .foodTags > li:nth-child(1) {
