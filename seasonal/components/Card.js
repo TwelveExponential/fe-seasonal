@@ -1,4 +1,5 @@
 import styles from "../styles/Card.module.css";
+import Image from "next/image";
 import { useRouter } from "next/router";
 
 const errorMessage =
@@ -55,9 +56,11 @@ export default function Card({ currentItem }) {
           </li>
         ))}
       </ul>
-      <img
+      <Image
         src={currentItem.imageurl}
         alt={currentItem.name}
+        width={500}
+        height={500}
         className={styles.mainImage}
       />
       <p className={styles.mainDescription}>{currentItem.description}</p>

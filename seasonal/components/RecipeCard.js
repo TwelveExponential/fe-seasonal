@@ -1,5 +1,5 @@
 import styles from "../styles/RecipeCard.module.css";
-
+import Image from "next/image";
 // TheMealDB recipes expose paired ingredient and measure fields numbered 1–20.
 const INGREDIENT_FIELD_COUNT = 20;
 
@@ -36,9 +36,11 @@ export default function RecipeCard({ currentItem }) {
         <i>{recipe.strCategory}</i>
       </h3>
       <div className={styles.imgIngredients}>
-        <img
+        <Image
           src={recipe.strMealThumb}
           alt={recipe.strMeal}
+          width={500}
+          height={500}
           className={styles.recipeImage}
         />
         <h4 className={styles.smallHeader}>Ingredients</h4>
