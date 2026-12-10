@@ -131,11 +131,15 @@
   padding: 1.5rem;
 }
 
-.mainDescription {
+.instructions {
   max-width: 850px;
   margin: 0 auto;
-  padding: 1rem 0;
+  padding: 1rem 0 1rem 1.5rem;
   text-align: left;
+}
+
+.instructions > li {
+  margin-bottom: 0.75rem;
 }
 
 @media screen and (max-width: 600px) {

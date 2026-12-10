@@ -1,104 +1,82 @@
 import styles from "../styles/RecipeCard.module.css";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
+import parseInstructions from "../util/parseInstructions";
 
 const searchString = `https://www.themealdb.com/api/json/v1/1/lookup.php`;
-//Takes in recipe from fetchData
-//Loops through object entries to search for ingredients that are not empty
-//Pushes them to a new array called ingredientsArray and returns them
-function getIngredients(recipe) {
-  let ingredientsArray = [];
-  for (const [key, value] of Object.entries(recipe)) {
-    if (key.includes("strIngredient")) {
-      if (Boolean(value) !== false) {
-        ingredientsArray.push(value);
-      }
-    }
-  }
 
-  return ingredientsArray;
+function getRecipeValues(recipe, fieldName) {
+  return Array.from({ length: 20 }, (_, index) => {
+    const value = recipe[`${fieldName}${index + 1}`];
+    return typeof value === "string" ? value.trim() : "";
+  });
 }
-//Takes in recipe from fetchData
-//Loops through object entries to search for quantities that are not empty
-//Pushes them to a new array called quantities Array and returns them
-function getQuantities(recipe) {
-  let quantityArray = [];
-  for (const [key, value] of Object.entries(recipe)) {
-    if (key.includes("strMeasure")) {
-      if (Boolean(value) !== false) {
-        quantityArray.push(value);
-      }
-    }
-  }
-  return quantityArray;
+
+export function getCombinedIngredients(recipe) {
+  const ingredients = getRecipeValues(recipe, "strIngredient");
+  const quantities = getRecipeValues(recipe, "strMeasure");
+
+  return ingredients
+    .map((ingredient, index) => {
+      if (!ingredient) return "";
+      const quantity = quantities[index];
+      return quantity ? `${quantity} ${ingredient}` : ingredient;
+    })
+    .filter(Boolean);
 }
 
 export default function Card() {
   const router = useRouter();
-  const [currentItem, setCurrentItem] = useState([]);
+  const [recipe, setRecipe] = useState(null);
+  const recipeId = router.query?.recipe;
 
   useEffect(() => {
-    const fetchData = async () => {
-      //Fetches data from recipe API using ID from URL query (router.query)
-      const data = await fetch(`${searchString}?i=${router.query.recipe}`);
-      let result = await data.json();
-      //Call getIngredients and getQuantities as outlined above
-      if (result.meals.length > 0) {
-        const ingredientsArray = getIngredients(result.meals[0]);
+    if (!router.isReady || !recipeId) return;
 
-        const quantityArray = getQuantities(result.meals[0]);
-        //Combines ingredients and quantities in to one string
-        let combinedArray = [];
-        for (let i = 0; i < ingredientsArray.length; i++) {
-          combinedArray[i] = `${quantityArray[i]} `;
-          combinedArray[i] += ingredientsArray[i];
-        }
-        //Adds combined array to results object we got from API
-        result.meals[0].combinedArray = combinedArray;
-      }
-      //Updates state with result from API (including appended combined quantities/ingredients array)
-      setCurrentItem(result.meals);
+    const fetchRecipe = async () => {
+      const data = await fetch(`${searchString}?i=${recipeId}`);
+      const result = await data.json();
+      setRecipe(result.meals?.[0] ?? null);
     };
-    //Checks if router has parsed URL to obtain the query so fetch can be made
-    if (!router.isReady) return;
-    fetchData()
-      // make sure to catch any error
-      .catch(console.error);
-  }, [router.isReady, router.query]);
 
-  //Conditionally renders page if we received result from API and successfully set it as state
-  if (currentItem.length > 0) {
-    return (
-      <div
-        className={styles.container}
-        aria-label="Card containing details about the food item"
-      >
-        <h2 className={styles.header}>{currentItem[0].strMeal}</h2>
-        <h3>
-          <i>{currentItem[0].strCategory}</i>
-        </h3>
-        <div className={styles.imgIngredients}>
-          <img
-            src={currentItem[0].strMealThumb}
-            alt={currentItem[0].strMeal}
-            className={styles.recipeImage}
-          />
-          <h4 className={styles.smallHeader}>Ingredients</h4>
-          <ul className={styles.ingredients}>
-            {currentItem[0].combinedArray.map((ingredient, index) => {
-              return <li key={index}>{ingredient}</li>;
-            })}
-          </ul>
-        </div>
-        <h4 className={styles.smallHeader}>Method</h4>
-        <p className={styles.mainDescription}>
-          {currentItem[0].strInstructions}
-        </p>
-      </div>
-    );
-  }
-  //If there is nothing in the state, render a placeholder loading tag
-  else {
+    fetchRecipe().catch(console.error);
+  }, [router.isReady, recipeId]);
+
+  if (!recipe) {
     return <p>Loading</p>;
   }
+
+  const combinedIngredients = getCombinedIngredients(recipe);
+  const instructions = parseInstructions(recipe.strInstructions);
+
+  return (
+    <div
+      className={styles.container}
+      aria-label="Card containing details about the food item"
+    >
+      <h2 className={styles.header}>{recipe.strMeal}</h2>
+      <h3>
+        <i>{recipe.strCategory}</i>
+      </h3>
+      <div className={styles.imgIngredients}>
+        <img
+          src={recipe.strMealThumb}
+          alt={recipe.strMeal}
+          className={styles.recipeImage}
+        />
+        <h4 className={styles.smallHeader}>Ingredients</h4>
+        <ul className={styles.ingredients}>
+          {combinedIngredients.map((ingredient, index) => (
+            <li key={index}>{ingredient}</li>
+          ))}
+        </ul>
+      </div>
+      <h4 className={styles.smallHeader}>Method</h4>
+      <ol className={styles.instructions}>
+        {instructions.map((step, index) => (
+          <li key={index}>{step}</li>
+        ))}
+      </ol>
+    </div>
+  );
 }
