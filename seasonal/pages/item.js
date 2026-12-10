@@ -3,24 +3,22 @@ import Recipes from "../components/RecipeResults.js";
 import { NavBar } from "../components/NavBar.js";
 import { SearchBar } from "../components/SearchBar.js";
 import styles from "../styles/Card.module.css";
-import Head from "next/head";
+import PageHead from "../components/PageHead.js";
+import { useRouter } from "next/router";
+import useItem from "../hooks/useItem";
 
 export default function Item() {
+  const router = useRouter();
+  const { item } = useItem(router.query.food, !!router.isReady);
+
   return (
     <div className={styles.pagecontainer}>
-      <Head>
-        <title>Seasonal</title>
-        <meta name="description" content="Individual item page" />
-        <link rel="icon" href="/favicon.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
-          rel="stylesheet"
-        />
-      </Head>
+      <PageHead
+        title={item?.name}
+        description="Individual item page"
+      />
       <NavBar aria-label="Navigation" />
-      <Card />
+      <Card currentItem={item} />
       <div className={styles.recipeSection}>
         <Recipes />
       </div>
