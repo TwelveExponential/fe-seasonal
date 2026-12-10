@@ -4,6 +4,15 @@ const nextConfig = {
   swcMinify: true,
   images: {
     domains: ["res.cloudinary.com"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "www.themealdb.com",
+        port: "",
+        pathname: "/images/media/meals/**",
+        search: "",
+      },
+    ],
   },
   i18n: {
     locales: ["en"],

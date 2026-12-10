@@ -1,6 +1,8 @@
 import styles from "../styles/RecipeCard.module.css";
 import Image from "next/image";
-// TheMealDB recipes expose paired ingredient and measure fields numbered 1–20.
+
+// TheMealDB recipes expose paired ingredient and measure fields numbered 1–20:
+// https://www.themealdb.com/SKILL.md#retrieve-a-recipe
 const INGREDIENT_FIELD_COUNT = 20;
 
 function getIngredients(recipe) {

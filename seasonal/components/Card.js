@@ -2,24 +2,24 @@ import styles from "../styles/Card.module.css";
 import Image from "next/image";
 import { useRouter } from "next/router";
 
-const errorMessage =
-  "We don't seem to have that item, if you're expecting something here please check your search term!";
-
 export default function Card({ currentItem }) {
   const router = useRouter();
 
-  function navigateToFilter(filter, value) {
+  function handleFilterClick(filter, value) {
     router.push({
       pathname: "/results",
       query: { [filter]: value },
     });
   }
 
+  const errorMessage =
+    "We don't seem to have that item, if you're expecting something here please check your search term!";
+
   if (!currentItem) {
     return <p className={styles.errorContainer}>{errorMessage}</p>;
   }
 
-  const foodTags = [
+  const filters = [
     { label: "Family", filter: "family", value: currentItem.family },
     { label: "Food Type", filter: "foodType", value: currentItem.foodtype },
     { label: "Used As", filter: "usedAs", value: currentItem.usedas },
@@ -37,7 +37,7 @@ export default function Card({ currentItem }) {
           <li key={month}>
             <button
               type="button"
-              onClick={() => navigateToFilter("month", month)}
+              onClick={() => handleFilterClick("month", month)}
             >
               {month}
             </button>
@@ -45,11 +45,11 @@ export default function Card({ currentItem }) {
         ))}
       </ol>
       <ul className={styles.foodTags}>
-        {foodTags.map(({ label, filter, value }) => (
+        {filters.map(({ label, filter, value }) => (
           <li key={filter}>
             <button
               type="button"
-              onClick={() => navigateToFilter(filter, value)}
+              onClick={() => handleFilterClick(filter, value)}
             >
               {label}: {value}
             </button>

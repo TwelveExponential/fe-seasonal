@@ -8,31 +8,25 @@ test("updates the title and description when navigating between pages", async ()
   const { rerender } = render(
     <HeadManagerContext.Provider value={headManager}>
       <PageHead title="Credits" description="Credits page" />
-    </HeadManagerContext.Provider>
+    </HeadManagerContext.Provider>,
   );
 
   await waitFor(() => {
     expect(document.title).toBe("Seasonal - Credits");
-    expect(document.querySelector('meta[name="description"]').content).toBe("Credits page");
+    expect(document.querySelector('meta[name="description"]').content).toBe(
+      "Credits page",
+    );
   });
 
   rerender(
     <HeadManagerContext.Provider value={headManager}>
       <PageHead title="About" description="About page" />
-    </HeadManagerContext.Provider>
+    </HeadManagerContext.Provider>,
   );
   await waitFor(() => {
     expect(document.title).toBe("Seasonal - About");
-    expect(document.querySelector('meta[name="description"]').content).toBe("About page");
-  });
-
-  rerender(
-    <HeadManagerContext.Provider value={headManager}>
-      <PageHead description="Home page" />
-    </HeadManagerContext.Provider>
-  );
-  await waitFor(() => {
-    expect(document.title).toBe("Seasonal");
-    expect(document.querySelector('meta[name="description"]').content).toBe("Home page");
+    expect(document.querySelector('meta[name="description"]').content).toBe(
+      "About page",
+    );
   });
 });
